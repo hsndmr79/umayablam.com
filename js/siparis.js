@@ -16,7 +16,7 @@ const paketler = () => D.paket.filter(p => S.sinif >= p.sinif[0] && S.sinif <= p
 const paket = () => paketler().find(p => p.id === S.paket);
 const dersler = () => D.ders[S.sinif] || [];
 const adi = k => { const d = dersler().find(d => d[0] === k); return d[1] + (k.startsWith('secmeli-') ? ' (seçmeli)' : ''); };
-const kac = () => { const p = paket(); return p && p.al ? p.al + 1 : 0; };
+const kac = () => (paket() || {}).al || 0;   // ücreti ödenen ders sayısı; bizden olan ders ayrıca seçilir
 const tutar = () => paket()[S.sure];
 
 function secenek(tur, ad, deger, secili) {
@@ -43,10 +43,10 @@ function yenile() {
   if (n) {
     const dolu = S.ders.length >= n;
     $$('[name=ders]').forEach(i => { i.checked = S.ders.includes(i.value); i.disabled = dolu && !i.checked; });
-    $('#sayac').textContent = dolu ? `${n} dersi seçtiniz. Değiştirmek için birinin işaretini kaldırın.` : `${n} ders seçeceksiniz, ${n - S.ders.length} ders kaldı.`;
-    $('#bizden-kutu').hidden = !dolu;
-    if (!S.ders.includes(S.bizden)) S.bizden = S.ders[0] || '';
-    $('#bizden').replaceChildren(...S.ders.map(k => { const o = ek('option', '', adi(k)); o.value = k; o.selected = k === S.bizden; return o; }));
+    $('#sayac').textContent = dolu ? `${n} dersi seçtiniz. Değiştirmek için ${n > 1 ? 'birinin' : 'dersin'} işaretini kaldırın.` : `Alacağınız ${n} dersi seçin${S.ders.length ? `, ${n - S.ders.length} ders kaldı` : ''}.`;
+    if (S.ders.includes(S.bizden)) S.bizden = '';
+    const sec = k => { const o = ek('option', '', k ? adi(k) : 'Seçin'); o.value = k; o.selected = k === S.bizden; return o; };
+    $('#bizden').replaceChildren(...['', ...dersler().map(d => d[0]).filter(k => !S.ders.includes(k))].map(sec));
   }
   if (p) { for (const s of ['ay', 'yil']) { $('#f-' + s).textContent = tl(kdvli(p[s])); $('#k-' + s).textContent = kdvNot(p[s]); } }
   if (p) $('#kars').textContent = `12 ay kullanırsınız, tek tek alsanız ${tl(kdvli(p.ay * 12))}`;
@@ -55,13 +55,14 @@ function yenile() {
   const L = [satir('Sınıf', S.sinif ? `${S.sinif}. sınıf (${okul(S.sinif)})` : 'Seçilmedi'), satir('Paket', p ? p.ad : 'Seçilmedi')];
   if (p) {
     const u = ek('ul');
-    if (n) { u.append(...S.ders.map(k => { const li = ek('li', '', adi(k)); if (k === S.bizden) li.append(' ', ek('b', 'hd', 'bizden')); return li; })); if (S.ders.length < n) u.append(ek('li', 'bos', `${n - S.ders.length} ders daha seçin`)); }
+    if (n) { u.append(...S.ders.map(k => ek('li', '', adi(k)))); if (S.ders.length < n) u.append(ek('li', 'bos', `${n - S.ders.length} ders ${S.ders.length ? 'daha ' : ''}seçin`));
+      const li = ek('li', S.bizden ? '' : 'bos', S.bizden ? adi(S.bizden) : 'Bizden olan dersi seçin'); if (S.bizden) li.append(' ', ek('b', 'hd', 'bizden')); u.append(li); }
     else {
       u.append(ek('li', '', dersler().filter(d => !d[2]).map(d => d[1]).join(', ')));
       const sec = dersler().filter(d => d[2]);
       if (sec.length) { const li = ek('li'), a = ek('details'), v = ek('ul'); v.append(ek('li', '', sec.map(d => d[1]).join(', '))); a.append(ek('summary', '', `ve ${sec.length} seçmeli ders`), v); li.append(a); u.append(li); }
     }
-    L.push(satir(`Açılacak dersler (${n || dersler().length})`, [u]), satir('Süre', S.sure === 'yil' ? '12 ay' : '1 ay'));
+    L.push(satir(`Açılacak dersler (${n ? n + 1 : dersler().length})`, [u]), satir('Süre', S.sure === 'yil' ? '12 ay' : '1 ay'));
   }
   $('#ozet').replaceChildren(...L);
   $('#toplam').textContent = p ? tl(kdvli(tutar())) : '';
@@ -72,7 +73,7 @@ function yenile() {
 f.addEventListener('change', e => {
   const i = e.target;
   if (i.name === 'sinif') {
-    S.sinif = +i.value; S.ders = [];
+    S.sinif = +i.value; S.ders = []; S.bizden = '';
     if (S.paket && !paket()) S.paket = 'hepsi';
     paketCiz(); dersCiz();
   } else if (i.name === 'paket') { S.paket = i.value; S.ders = S.ders.slice(0, kac()); dersCiz(); }
@@ -89,7 +90,7 @@ const uyelik = AYAR.uyelikAdresi.replace(/\/+$/, '');
 $('#veli-kutu').hidden = $('#wa-not').hidden = !!uyelik;
 $('#uye-not').hidden = !uyelik;
 const uyeAdresi = p => `${uyelik}/siparis#` + [`sinif=${S.sinif}`, `paket=${p.id === 'hepsi' && S.sinif < 5 ? 'ilkokul' : p.id}`,
-  ...(p.al ? [`dersler=${S.ders.filter(k => k !== S.bizden).join(',')}`, `bizden=${S.bizden}`] : []), `sure=${S.sure}`].join('&');
+  ...(p.al ? [`dersler=${S.ders.join(',')}`, `bizden=${S.bizden}`] : []), `sure=${S.sure}`].join('&');
 
 // uyarı yazarken kapanır. change olayında kapansaydı düğme basış anında kayar, ilk dokunuş boşa giderdi
 f.addEventListener('input', () => { $('#uyari').hidden = true; });
@@ -107,13 +108,13 @@ f.addEventListener('submit', e => {
   e.preventDefault();
   const p = paket(), n = kac(), ad = $('#ad').value.trim();
   const eksik = !S.sinif ? ['Önce çocuğunuzun sınıfını seçin.', '[name=sinif]'] : !p ? ['Bir paket seçin.', '[name=paket]'] :
-    S.ders.length < n ? [`${n - S.ders.length} ders daha seçin.`, '[name=ders]:not(:checked)'] : uyelik ? 0 : !ad ? ['Adınızı ve soyadınızı yazın.', '#ad'] :
+    S.ders.length < n ? [`${n - S.ders.length} ders ${S.ders.length ? 'daha ' : ''}seçin.`, '[name=ders]:not(:checked)'] : n && !S.bizden ? ['Bizden olan dersi de seçin.', '#bizden'] : uyelik ? 0 : !ad ? ['Adınızı ve soyadınızı yazın.', '#ad'] :
     !$('#kvkk').checked ? ['KVKK aydınlatma metnini okuduğunuzu işaretleyin.', '#kvkk'] : 0;
   if (eksik) { $('#uyari').textContent = eksik[0]; $('#uyari').hidden = false; $(eksik[1]).focus(); return; }
   $('#uyari').hidden = true;
   if (uyelik) { location.href = uyeAdresi(p); return; }
   const govde = [`Veli: ${ad}`, `Sınıf: ${S.sinif}. sınıf`, `Paket: ${p.ad}`,
-    ...(n ? [`Açılacak dersler (${n}):`, ...S.ders.map(k => `- ${adi(k)}${k === S.bizden ? ' (bizden)' : ''}`)] : [`Açılacak dersler: ${S.sinif}. sınıfın bütün dersleri (${dersler().length} ders)`]),
+    ...(n ? [`Açılacak dersler (${n + 1}):`, ...S.ders.map(k => `- ${adi(k)}`), `- ${adi(S.bizden)} (bizden)`] : [`Açılacak dersler: ${S.sinif}. sınıfın bütün dersleri (${dersler().length} ders)`]),
     `Süre: ${S.sure === 'yil' ? 'Yıllık, 12 ay' : 'Aylık, 1 ay'}`, D.kdv ? `Ara tutar: ${tl(tutar())}\nKDV (%${D.kdv}): ${tl(kdvli(tutar()) - tutar())}\nÖdenecek toplam: ${tl(kdvli(tutar()))}` : `Tutar: ${tl(tutar())} (KDV dahil)`].join('\n');
   const adres = `https://wa.me/${AYAR.whatsapp}?text=` + encodeURIComponent(`Merhaba, bu paketi almak istiyorum.\n\nSipariş no: ${numara(govde)}\n${govde}\n\nÖdeme bilgisini bekliyorum. KVKK aydınlatma metnini okudum.`);
   $('#no').textContent = no; $('#ac').href = adres; $('#bitti').hidden = false;
