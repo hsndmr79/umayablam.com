@@ -236,3 +236,19 @@ body{font-size:17px}
 textarea{font:400 18px/1.5 Lexend,sans-serif;color:var(--gece);background:#fff;border:2px solid #7d8aa3;border-radius:12px;padding:12px 14px;width:100%;resize:vertical;min-height:130px}
 .tuzak{position:absolute;left:-9999px;width:1px;height:1px}
 .formlu form .dizi{align-items:center}
+
+/* paketler */
+#paketler{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.pk-bas{display:grid;gap:14px;max-width:760px}
+.paket{width:100%;border-collapse:collapse;text-align:left}
+.paket thead th{font-weight:600;font-size:17px;padding:0 0 12px;color:var(--derin)}
+.paket tbody tr{border-top:2px solid var(--buz)}
+.paket tbody th,.paket td{padding:22px 16px 22px 0;vertical-align:middle;font-weight:400}
+.paket tbody th{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.paket th small{grid-column:1/-1}
+.pk-ad{font-size:clamp(22px,2vw,28px);font-weight:700}
+.pk-tok{display:flex;gap:4px}.pk-tok svg{width:26px;fill:var(--derin)}.pk-tok .hediye{fill:var(--toka)}
+.paket td b{display:block;font-size:clamp(24px,2.6vw,36px);line-height:1.2;white-space:nowrap}
+.paket td:first-of-type,.paket thead th:nth-child(2){width:24%}.paket td:last-child,.paket thead th:last-child{width:26%}
+@media(max-width:600px){.paket thead{position:absolute;clip-path:inset(50%)}.paket tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:18px 0}.paket tbody th{grid-column:1/-1;padding:0 0 10px}.paket td,.paket td:first-of-type,.paket td:last-child{padding:0;width:auto}}
+.pk-ilk{justify-self:start;background:var(--buz);color:var(--gece);border-radius:8px;padding:4px 10px;font-weight:600}
