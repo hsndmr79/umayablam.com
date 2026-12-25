@@ -41,6 +41,16 @@ if ($('.snf')) {
   goster();
 }
 
+// paket kutularında sınıf seçimi
+$$('.kademe').forEach(k => {
+  const d = [...k.querySelectorAll('.ss button')];
+  d.forEach(b => b.onclick = () => {
+    d.forEach(x => x.setAttribute('aria-pressed', x === b));
+    k.querySelectorAll('.sp').forEach(p => p.classList.toggle('acik', p.dataset.sinif === b.dataset.s));
+  });
+  d[0].click();
+});
+
 // başvuru: bilgiler hiçbir yere kaydedilmez, WhatsApp mesajına yazılır
 const f = $('#basvuru');
 if (f) f.onsubmit = e => {
