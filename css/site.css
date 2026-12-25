@@ -157,7 +157,6 @@ input:disabled{background:#eef1f3;border-color:var(--cizgi)}
 .dugme:disabled{background:#dfe4e8;cursor:not-allowed}
 .formlu .sahne{min-height:320px}
 .formlu .sahne .u{width:min(74%,420px);right:12%;top:12%}
-.numara{font-size:clamp(34px,5vw,60px);font-weight:700;line-height:1.1;text-decoration:none;white-space:nowrap}
 
 .vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:28px;background:var(--gece);margin-top:28px}
 .alt{padding-block:48px;font-size:16px;border-top:1px solid var(--gece2)}
@@ -228,3 +227,12 @@ body{font-size:17px}
 .metin td:first-child{font-weight:600}.metin td:last-child{color:#17707A}}
 /* parmakla rahat basılsın */
 .alt p a,.onay a,.bilgi a:not(.dugme){display:inline-block;padding-block:4px}
+
+/* WhatsApp simgesi ve iletişim formu */
+.wa{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#128C7E;color:#fff!important;flex:none}
+.wa:hover{background:#0c6f64}
+.wa svg{width:30px;height:30px;fill:currentColor}
+.alt .wa{width:46px;height:46px}.alt .wa svg{width:26px;height:26px}
+textarea{font:400 18px/1.5 Lexend,sans-serif;color:var(--gece);background:#fff;border:2px solid #7d8aa3;border-radius:12px;padding:12px 14px;width:100%;resize:vertical;min-height:130px}
+.tuzak{position:absolute;left:-9999px;width:1px;height:1px}
+.formlu form .dizi{align-items:center}

@@ -51,4 +51,22 @@ if (f) f.onsubmit = e => {
   a.href = wa(m); $('#mesaj').textContent = m; $('#hazir').hidden = false;
   a.focus();
 };
+
+// iletişim formu: e-posta kutusuna gider
+const il = $('#iletisim');
+if (il) il.onsubmit = async e => {
+  e.preventDefault();
+  const son = $('#sonuc'), d = il.querySelector('button'), v = Object.fromEntries(new FormData(il));
+  const yaz = (m, bag) => { son.textContent = m; if (bag) { const a = document.createElement('a'); a.href = bag; a.textContent = ' E-posta ile gönderin.'; son.append(a); } son.hidden = false; };
+  d.disabled = true; d.textContent = 'Gönderiliyor';
+  try {
+    const y = await fetch(il.action.replace('.co/', '.co/ajax/'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(v), signal: AbortSignal.timeout(20000) });
+    const c = await y.json();
+    if (!y.ok || String(c.success) !== 'true') throw 0;
+    il.reset(); yaz('Mesajınız bize ulaştı. Cevabı e-postanıza göndereceğiz.');
+  } catch (h) {
+    yaz('Mesajınız gönderilemedi. Yazdıklarınız duruyor, yeniden deneyebilirsiniz.', il.action.replace(/^.*\.co\//, 'mailto:') + '?subject=' + encodeURIComponent('Umay Ablam') + '&body=' + encodeURIComponent(v.mesaj + '\n\n' + v.ad));
+  }
+  d.disabled = false; d.textContent = 'Gönder';
+};
 }
