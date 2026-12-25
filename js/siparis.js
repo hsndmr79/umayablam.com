@@ -24,7 +24,7 @@ function paketCiz() {
   $('#paketler-sec').replaceChildren(...paketler().map(p => {
     const l = secenek('radio', 'paket', p.id, p.id === S.paket), y = ek('span', 'sc-y');
     y.append(ek('b', '', p.ad), ek('small', '', p.al ? `Toplam ${p.al + 1} ders açılır` : `${S.sinif}. sınıfın ${dersler().length} dersi açılır`));
-    const u = ek('span', 'sc-f'); u.append(ek('b', '', `Ayda ${tl(p.ay)}`), ek('small', '', `ya da yılda ${tl(p.yil)}`));
+    const u = ek('span', 'sc-f'); u.append(ek('b', '', `Ayda ${tl(p.ay)}`), ek('small', '', `ya da yılda ${tl(p.yil)}`), ek('small', '', 'KDV dahil'));
     l.append(y, u); return l;
   }));
 }
@@ -61,7 +61,7 @@ function yenile() {
   }
   $('#ozet').replaceChildren(...L);
   $('#toplam').textContent = p ? tl(tutar()) : '';
-  $('#toplam-alt').textContent = !p ? 'Sınıfı ve paketi seçince tutar burada yazar.' : S.sure === 'yil' ? `12 ay için bir kez ödenir, KDV dahildir. 12 ay tek tek alsanız ${tl(p.ay * 12)} tutardı.` : '1 ay için ödenir, KDV dahildir.';
+  $('#toplam-alt').textContent = !p ? 'Sınıfı ve paketi seçince tutar burada yazar.' : S.sure === 'yil' ? `12 ay için bir kez ödenir. 12 ay tek tek alsanız ${tl(p.ay * 12)} tutardı.` : '1 ay için ödenir.';
   $('#uyari').hidden = true;
 }
 f.addEventListener('change', e => {
