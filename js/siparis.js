@@ -49,6 +49,7 @@ function yenile() {
     $('#bizden').replaceChildren(...S.ders.map(k => { const o = ek('option', '', adi(k)); o.value = k; o.selected = k === S.bizden; return o; }));
   }
   if (p) { for (const s of ['ay', 'yil']) { $('#f-' + s).textContent = tl(kdvli(p[s])); $('#k-' + s).textContent = kdvNot(p[s]); } }
+  if (p) $('#kars').textContent = `12 ay kullanırsınız, tek tek alsanız ${tl(kdvli(p.ay * 12))}`;
   // özet
   const satir = (a, b) => { const d = ek('div'); d.append(ek('dt', '', a)); const v = ek('dd'); v.append(...(Array.isArray(b) ? b : [b])); d.append(v); return d; };
   const L = [satir('Sınıf', S.sinif ? `${S.sinif}. sınıf (${okul(S.sinif)})` : 'Seçilmedi'), satir('Paket', p ? p.ad : 'Seçilmedi')];

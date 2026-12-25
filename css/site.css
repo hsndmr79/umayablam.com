@@ -261,7 +261,7 @@ textarea{font:400 18px/1.5 Lexend,sans-serif;color:var(--gece);background:#fff;b
 .kutular.uc{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kutu{display:flex;flex-direction:column}.kutu .dugme{margin-top:auto}
 .kademe{overflow:hidden;padding-top:0}.kademe .cift img{width:auto;height:var(--b);margin-inline:-9px}.kademe .cift{background:var(--buz);margin:0 -24px;padding-top:20px;justify-content:center}
-.ar{color:var(--derin);font-weight:600;margin-top:-6px!important}.kendi{font-size:17px;font-weight:600}
+.ar{color:var(--derin);font-weight:600;margin-top:-6px!important}.kendi{font-size:17px;font-weight:600}.kars{font-size:15px;margin-top:-8px!important}
 .kutular:has(.kademe){align-items:start}.kademe h3{font-size:clamp(26px,2.4vw,32px)}.kademe h4{font-size:23px!important}
 .ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ss button{font:600 16px Lexend,sans-serif;color:var(--gece);background:var(--buz);border:0;border-radius:11px;min-height:48px;padding:0 2px;cursor:pointer}
 .ss button:hover{background:var(--acik)}.ss [aria-pressed=true],.ss [aria-pressed=true]:hover{background:var(--gece);color:#fff}
