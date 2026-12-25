@@ -1,0 +1,106 @@
+// Paket seçimi: her şey velinin cihazında hesaplanır, "Al" deyince WhatsApp mesajına yazılır.
+{
+const D = JSON.parse(document.getElementById('veri').textContent), f = document.getElementById('siparis');
+const $ = s => f.querySelector(s), $$ = s => [...f.querySelectorAll(s)];
+const tl = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.') + ' TL';
+const ek = (ad, sinif, yazi) => { const e = document.createElement(ad); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
+const S = { sinif: 0, paket: '', ders: [], bizden: '', sure: 'yil' };
+const kademe = { ilkokul: 'hepsi', ortaokul: 'hepsi', lise: 'hepsi' };
+const istek = new URLSearchParams(location.search).get('paket') || '';
+S.paket = kademe[istek] || (D.paket.some(p => p.id === istek) ? istek : '');
+
+const paketler = () => D.paket.filter(p => S.sinif >= p.sinif[0] && S.sinif <= p.sinif[1]);
+const paket = () => paketler().find(p => p.id === S.paket);
+const dersler = () => D.ders[S.sinif] || [];
+const adi = k => { const d = dersler().find(d => d[0] === k); return d[1] + (k.startsWith('secmeli-') ? ' (seçmeli)' : ''); };
+const kac = () => { const p = paket(); return p && p.al ? p.al + 1 : 0; };
+const tutar = () => paket()[S.sure];
+
+function secenek(tur, ad, deger, secili) {
+  const l = ek('label', 'sc'), i = ek('input'); i.type = tur; i.name = ad; i.value = deger; i.checked = secili;
+  l.append(i); return l;
+}
+function paketCiz() {
+  $('#paketler-sec').replaceChildren(...paketler().map(p => {
+    const l = secenek('radio', 'paket', p.id, p.id === S.paket), y = ek('span', 'sc-y');
+    y.append(ek('b', '', p.ad), ek('small', '', p.al ? `Toplam ${p.al + 1} ders açılır` : `${S.sinif}. sınıfın ${dersler().length} dersi açılır`));
+    const u = ek('span', 'sc-f'); u.append(ek('b', '', `Ayda ${tl(p.ay)}`), ek('small', '', `ya da yılda ${tl(p.yil)}`));
+    l.append(y, u); return l;
+  }));
+}
+function dersCiz() {
+  const n = kac(); $('#adim-ders').hidden = !n; if (!n) return;
+  const kutu = d => { const l = secenek('checkbox', 'ders', d[0], S.ders.includes(d[0])); l.append(ek('span', '', d[1])); return l; };
+  $('#ders-ana').replaceChildren(...dersler().filter(d => !d[2]).map(kutu));
+  const sec = dersler().filter(d => d[2]); $('#ders-sec').replaceChildren(...sec.map(kutu)); $('#secmeliler').hidden = !sec.length;
+}
+function yenile() {
+  const p = paket(), n = kac();
+  $('#devam').hidden = !S.sinif;
+  if (n) {
+    const dolu = S.ders.length >= n;
+    $$('[name=ders]').forEach(i => { i.checked = S.ders.includes(i.value); i.disabled = dolu && !i.checked; });
+    $('#sayac').textContent = dolu ? `${n} dersi seçtiniz. Değiştirmek için birinin işaretini kaldırın.` : `${n} ders seçeceksiniz, ${n - S.ders.length} ders kaldı.`;
+    $('#bizden-kutu').hidden = !dolu;
+    if (!S.ders.includes(S.bizden)) S.bizden = S.ders[0] || '';
+    $('#bizden').replaceChildren(...S.ders.map(k => { const o = ek('option', '', adi(k)); o.value = k; o.selected = k === S.bizden; return o; }));
+  }
+  if (p) { $('#f-ay').textContent = tl(p.ay); $('#f-yil').textContent = tl(p.yil); }
+  // özet
+  const satir = (a, b) => { const d = ek('div'); d.append(ek('dt', '', a)); const v = ek('dd'); v.append(...(Array.isArray(b) ? b : [b])); d.append(v); return d; };
+  const L = [satir('Sınıf', S.sinif ? `${S.sinif}. sınıf` : 'Seçilmedi'), satir('Paket', p ? p.ad : 'Seçilmedi')];
+  if (p) {
+    const u = ek('ul');
+    if (n) { u.append(...S.ders.map(k => { const li = ek('li', '', adi(k)); if (k === S.bizden) li.append(' ', ek('b', 'hd', 'bizden')); return li; })); if (S.ders.length < n) u.append(ek('li', 'bos', `${n - S.ders.length} ders daha seçin`)); }
+    else {
+      u.append(ek('li', '', dersler().filter(d => !d[2]).map(d => d[1]).join(', ')));
+      const sec = dersler().filter(d => d[2]);
+      if (sec.length) { const li = ek('li'), a = ek('details'), v = ek('ul'); v.append(ek('li', '', sec.map(d => d[1]).join(', '))); a.append(ek('summary', '', `ve ${sec.length} seçmeli ders`), v); li.append(a); u.append(li); }
+    }
+    L.push(satir(`Açılacak dersler (${n || dersler().length})`, [u]), satir('Süre', S.sure === 'yil' ? '12 ay' : '1 ay'));
+  }
+  $('#ozet').replaceChildren(...L);
+  $('#toplam').textContent = p ? tl(tutar()) : '';
+  $('#toplam-alt').textContent = !p ? 'Sınıfı ve paketi seçince tutar burada yazar.' : S.sure === 'yil' ? `12 ay için bir kez ödenir, KDV dahildir. 12 ay tek tek alsanız ${tl(p.ay * 12)} tutardı.` : '1 ay için ödenir, KDV dahildir.';
+  $('#uyari').hidden = true;
+}
+f.addEventListener('change', e => {
+  const i = e.target;
+  if (i.name === 'sinif') {
+    S.sinif = +i.value; S.ders = [];
+    if (S.paket && !paket()) S.paket = 'hepsi';
+    paketCiz(); dersCiz();
+  } else if (i.name === 'paket') { S.paket = i.value; S.ders = S.ders.slice(0, kac()); dersCiz(); }
+  else if (i.name === 'ders') S.ders = i.checked ? [...S.ders, i.value] : S.ders.filter(k => k !== i.value);
+  else if (i.name === 'bizden') S.bizden = i.value;
+  else if (i.name === 'sure') S.sure = i.value;
+  else { $('#uyari').hidden = true; return; }
+  yenile();
+});
+
+let no = '', eski = '';
+function numara(icerik) {
+  if (icerik !== eski) {
+    const t = new Date(), iki = x => String(x).padStart(2, '0'), H = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+    no = `UA-${iki(t.getFullYear() % 100)}${iki(t.getMonth() + 1)}${iki(t.getDate())}-` + [...crypto.getRandomValues(new Uint8Array(4))].map(x => H[x % H.length]).join('');
+    eski = icerik;
+  }
+  return no;
+}
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const p = paket(), n = kac(), ad = $('#ad').value.trim();
+  const eksik = !S.sinif ? ['Önce çocuğunuzun sınıfını seçin.', '[name=sinif]'] : !p ? ['Bir paket seçin.', '[name=paket]'] :
+    S.ders.length < n ? [`${n - S.ders.length} ders daha seçin.`, '[name=ders]:not(:checked)'] : !ad ? ['Adınızı ve soyadınızı yazın.', '#ad'] :
+    !$('#kvkk').checked ? ['KVKK aydınlatma metnini okuduğunuzu işaretleyin.', '#kvkk'] : 0;
+  if (eksik) { $('#uyari').textContent = eksik[0]; $('#uyari').hidden = false; $(eksik[1]).focus(); return; }
+  $('#uyari').hidden = true;
+  const govde = [`Veli: ${ad}`, `Sınıf: ${S.sinif}. sınıf`, `Paket: ${p.ad}`,
+    ...(n ? [`Açılacak dersler (${n}):`, ...S.ders.map(k => `- ${adi(k)}${k === S.bizden ? ' (bizden)' : ''}`)] : [`Açılacak dersler: ${S.sinif}. sınıfın bütün dersleri (${dersler().length} ders)`]),
+    `Süre: ${S.sure === 'yil' ? 'Yıllık, 12 ay' : 'Aylık, 1 ay'}`, `Tutar: ${tl(tutar())} (KDV dahil)`].join('\n');
+  const adres = `https://wa.me/${AYAR.whatsapp}?text=` + encodeURIComponent(`Merhaba, bu paketi almak istiyorum.\n\nSipariş no: ${numara(govde)}\n${govde}\n\nÖdeme bilgisini bekliyorum. KVKK aydınlatma metnini okudum.`);
+  $('#no').textContent = no; $('#ac').href = adres; $('#bitti').hidden = false;
+  if (!window.open(adres, '_blank')) location.href = adres;
+});
+yenile();
+}
