@@ -83,19 +83,14 @@ f.addEventListener('change', e => {
   yenile();
 });
 
-// üyelik sistemi açıksa (ayar.js) sipariş yönetim paneline de gider. Yanıt beklenmez, WhatsApp her durumda açılır.
-const panel = AYAR.uyelikAdresi && AYAR.uyelikAdresi.replace(/\/+$/, '') + '/api/siparis';
-$('#tel-kutu').hidden = !panel;
-const cep = () => $('#tel').value.replace(/\D/g, '').replace(/^(00)?90|^0/, '');
-let giden = '';
-function paneleYaz(p, ad) {
-  if (!panel || giden === no) return;
-  const n = kac(), gonderilen = no;
-  fetch(panel, { method: 'POST', credentials: 'omit', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-    no, veli: ad, telefon: '0' + cep(), sinif: S.sinif, paket: p.id === 'hepsi' && S.sinif < 5 ? 'ilkokul' : p.id,
-    dersler: n ? S.ders.filter(k => k !== S.bizden) : [], bizden: n ? S.bizden : null, sure: S.sure, toplam: kdvli(tutar()) }) })
-    .then(y => { if (y.ok) giden = gonderilen; }).catch(() => {});
-}
+// üyelik sistemi açıksa (ayar.js) yalnız üyeler sipariş verir: seçim oraya taşınır, sipariş ve WhatsApp mesajı orada oluşur.
+// Adrese kişisel bilgi yazılmaz.
+const uyelik = AYAR.uyelikAdresi.replace(/\/+$/, '');
+$('#veli-kutu').hidden = $('#wa-not').hidden = !!uyelik;
+$('#uye-not').hidden = !uyelik;
+const uyeAdresi = p => `${uyelik}/kayit#` + [`sinif=${S.sinif}`, `paket=${p.id === 'hepsi' && S.sinif < 5 ? 'ilkokul' : p.id}`,
+  ...(p.al ? [`dersler=${S.ders.filter(k => k !== S.bizden).join(',')}`, `bizden=${S.bizden}`] : []), `sure=${S.sure}`].join('&');
+
 // uyarı yazarken kapanır. change olayında kapansaydı düğme basış anında kayar, ilk dokunuş boşa giderdi
 f.addEventListener('input', () => { $('#uyari').hidden = true; });
 
@@ -112,16 +107,15 @@ f.addEventListener('submit', e => {
   e.preventDefault();
   const p = paket(), n = kac(), ad = $('#ad').value.trim();
   const eksik = !S.sinif ? ['Önce çocuğunuzun sınıfını seçin.', '[name=sinif]'] : !p ? ['Bir paket seçin.', '[name=paket]'] :
-    S.ders.length < n ? [`${n - S.ders.length} ders daha seçin.`, '[name=ders]:not(:checked)'] : !ad ? ['Adınızı ve soyadınızı yazın.', '#ad'] :
-    panel && !/^5\d{9}$/.test(cep()) ? ['Cep telefonunuzu yazın, örneğin 05xx xxx xx xx.', '#tel'] :
+    S.ders.length < n ? [`${n - S.ders.length} ders daha seçin.`, '[name=ders]:not(:checked)'] : uyelik ? 0 : !ad ? ['Adınızı ve soyadınızı yazın.', '#ad'] :
     !$('#kvkk').checked ? ['KVKK aydınlatma metnini okuduğunuzu işaretleyin.', '#kvkk'] : 0;
   if (eksik) { $('#uyari').textContent = eksik[0]; $('#uyari').hidden = false; $(eksik[1]).focus(); return; }
   $('#uyari').hidden = true;
+  if (uyelik) { location.href = uyeAdresi(p); return; }
   const govde = [`Veli: ${ad}`, `Sınıf: ${S.sinif}. sınıf`, `Paket: ${p.ad}`,
     ...(n ? [`Açılacak dersler (${n}):`, ...S.ders.map(k => `- ${adi(k)}${k === S.bizden ? ' (bizden)' : ''}`)] : [`Açılacak dersler: ${S.sinif}. sınıfın bütün dersleri (${dersler().length} ders)`]),
     `Süre: ${S.sure === 'yil' ? 'Yıllık, 12 ay' : 'Aylık, 1 ay'}`, D.kdv ? `Ara tutar: ${tl(tutar())}\nKDV (%${D.kdv}): ${tl(kdvli(tutar()) - tutar())}\nÖdenecek toplam: ${tl(kdvli(tutar()))}` : `Tutar: ${tl(tutar())} (KDV dahil)`].join('\n');
   const adres = `https://wa.me/${AYAR.whatsapp}?text=` + encodeURIComponent(`Merhaba, bu paketi almak istiyorum.\n\nSipariş no: ${numara(govde)}\n${govde}\n\nÖdeme bilgisini bekliyorum. KVKK aydınlatma metnini okudum.`);
-  paneleYaz(p, ad);
   $('#no').textContent = no; $('#ac').href = adres; $('#bitti').hidden = false;
   if (!window.open(adres, '_blank')) location.href = adres;
 });
