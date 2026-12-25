@@ -88,7 +88,7 @@ f.addEventListener('change', e => {
 const uyelik = AYAR.uyelikAdresi.replace(/\/+$/, '');
 $('#veli-kutu').hidden = $('#wa-not').hidden = !!uyelik;
 $('#uye-not').hidden = !uyelik;
-const uyeAdresi = p => `${uyelik}/kayit#` + [`sinif=${S.sinif}`, `paket=${p.id === 'hepsi' && S.sinif < 5 ? 'ilkokul' : p.id}`,
+const uyeAdresi = p => `${uyelik}/siparis#` + [`sinif=${S.sinif}`, `paket=${p.id === 'hepsi' && S.sinif < 5 ? 'ilkokul' : p.id}`,
   ...(p.al ? [`dersler=${S.ders.filter(k => k !== S.bizden).join(',')}`, `bizden=${S.bizden}`] : []), `sure=${S.sure}`].join('&');
 
 // uyarı yazarken kapanır. change olayında kapansaydı düğme basış anında kayar, ilk dokunuş boşa giderdi
