@@ -308,3 +308,18 @@ form.al{max-width:none;display:grid;grid-template-columns:minmax(0,7fr) minmax(0
 
 @media(max-width:480px){.ust img{width:128px}}
 @media(max-width:350px){.giris-yap,.menu{padding:0 11px;font-size:15px}.ust img{width:108px}}
+
+/* ana sayfa: örnek karışıklık raporu */
+.rapor .dugme{margin-top:26px}
+.rapor .isaretli{margin-top:22px}
+.rkart{background:#fff;border:2px solid var(--gece);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
+.rkart .et{color:var(--derin);font-weight:600}
+.rkart h3{font-size:clamp(23px,2.4vw,30px);line-height:1.2}
+.rkart dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rkart dl div{border:1px solid var(--cizgi);border-radius:14px;padding:10px 14px}
+.rkart dl div:first-child{grid-column:1/-1}
+.rkart dt{font-size:15px;color:#4a5670}
+.rkart dd{font-weight:600}
+.rkart .y{border-color:#b3404e}.rkart .d{border-color:#23794b}
+.rkart .ev{background:var(--buz);border-radius:14px;padding:14px 16px}
+.rkart .ev b{display:block}
