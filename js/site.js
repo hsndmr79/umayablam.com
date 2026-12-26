@@ -25,7 +25,7 @@ const vid = $('.vid');
 if (vid && AYAR.video) {
   const v = document.createElement('video');
   v.controls = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-label', 'Umay Ablam tanıtım videosu'); v.src = AYAR.video;
-  if (AYAR.videoKapak) v.poster = AYAR.videoKapak;
+  if (AYAR.videoKapak) v.poster = AYAR.videoKapakTelefon && matchMedia('(max-width:480px)').matches ? AYAR.videoKapakTelefon : AYAR.videoKapak;
   vid.append(v); vid.hidden = false;
 }
 
