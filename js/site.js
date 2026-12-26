@@ -66,21 +66,24 @@ if (f) f.onsubmit = e => {
 const il = $('#iletisim');
 if (il) il.onsubmit = async e => {
   e.preventDefault();
-  const waMesaj = wa(`Merhaba, ben ${$('#ad').value.trim()}. ${$('#mesaj').value.trim()}`);
+  const kurum = 'kurum' in il.dataset;
+  const metin = !kurum ? $('#mesaj').value.trim() : ['KURUM RANDEVU İSTEĞİ', 'Kurum: ' + $('#kurum').value.trim(), $('#telefon').value.trim() && 'Telefon: ' + $('#telefon').value.trim(), $('#mesaj').value.trim()].filter(Boolean).join('\n');
+  const waMesaj = wa(`Merhaba, ben ${$('#ad').value.trim()}. ${metin}`);
   if (!il.action.includes('/api/iletisim')) { location.href = waMesaj; return; }
-  const son = $('#sonuc'), d = il.querySelector('button'), v = Object.fromEntries(new FormData(il));
+  const son = $('#sonuc'), d = il.querySelector('button'), v = Object.fromEntries(new FormData(il)), dy = d.textContent;
   const yaz = (m, bag) => { son.textContent = m; if (bag) { const a = document.createElement('a'); a.href = bag; a.className = 'dugme'; a.style.marginTop = '14px'; a.textContent = 'WhatsApp’tan gönder'; son.append(document.createElement('br'), a); } son.hidden = false; };
+  if (kurum) { v.mesaj = metin; delete v.kurum; delete v.telefon; }
   d.disabled = true; d.textContent = 'Gönderiliyor';
   try {
     const y = await fetch(il.action, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v), signal: AbortSignal.timeout(20000) });
     const c = await y.json();
-    if (y.status === 422) { yaz(c.hata || 'Eksik ya da hatalı bir alan var.'); d.disabled = false; d.textContent = 'Gönder'; return; }
+    if (y.status === 422) { yaz(c.hata || 'Eksik ya da hatalı bir alan var.'); d.disabled = false; d.textContent = dy; return; }
     if (!y.ok || !c.tamam) throw 0;
-    il.reset(); yaz('Mesajınız bize ulaştı. Cevabı e-postanıza göndereceğiz.');
+    il.reset(); yaz(kurum ? 'Randevu isteğiniz bize ulaştı. Görüşme günü için e-postanıza yazacağız.' : 'Mesajınız bize ulaştı. Cevabı e-postanıza göndereceğiz.');
   } catch (h) {
     yaz('Mesajınız e-postayla gönderilemedi. Yazdıklarınız duruyor, WhatsApp’tan tek dokunuşla gönderebilirsiniz.', waMesaj);
   }
-  d.disabled = false; d.textContent = 'Gönder';
+  d.disabled = false; d.textContent = dy;
 };
 }
 
