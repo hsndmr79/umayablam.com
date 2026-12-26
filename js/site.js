@@ -83,3 +83,6 @@ if (il) il.onsubmit = async e => {
   d.disabled = false; d.textContent = 'Gönder';
 };
 }
+
+// site klasörden çift tıklanarak açılınca kısa adresler index.html'e gider
+if (location.protocol === 'file:') document.querySelectorAll('a[href]').forEach(a => { if (a.protocol === 'file:' && a.pathname.endsWith('/')) a.pathname += 'index.html'; });
