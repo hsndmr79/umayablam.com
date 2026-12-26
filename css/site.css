@@ -43,9 +43,11 @@ a:hover{color:var(--gece)}
 .kapak small{font-size:16px}
 .sahne{position:relative;background:var(--toka);border-radius:72px 0 0 0;overflow:hidden;min-height:440px}
 .sahne svg{position:absolute;width:120%;max-width:none;left:-6%;top:-4%;fill:#6accd1}
-.sahne img{position:absolute;height:auto;max-width:none}
-.sahne .u{width:min(56%,410px);right:7%;top:9%}
-.sahne .b{width:min(52%,380px);left:3%;top:17%}
+/* karakterler her boyda baştan ayağa görünür: kutuya sığdırılır, zemine basar */
+.sahne img{position:absolute;bottom:4%;max-width:none;object-fit:contain}
+.sahne .u{width:50%;height:90%;left:47%;object-position:0 100%}
+.sahne .b{width:47%;height:83%;right:51%;object-position:100% 100%}
+.sahne svg+.u{width:80%;left:10%;object-position:50% 100%}
 
 /* örnek ders */
 .ders{background:var(--buz)}
@@ -156,7 +158,6 @@ input:disabled{background:#eef1f3;border-color:var(--cizgi)}
 .bilgi{background:var(--buz);border-radius:16px;padding:16px 20px;font-size:17px;max-width:520px}
 .dugme:disabled{background:#dfe4e8;cursor:not-allowed}
 .formlu .sahne{min-height:320px}
-.formlu .sahne .u{width:min(74%,420px);right:12%;top:12%}
 
 .vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:28px;background:var(--gece);margin-top:28px}
 .alt{padding-block:48px;font-size:16px;border-top:1px solid var(--gece2)}
@@ -183,8 +184,8 @@ body{font-size:17px}
 .kapak,.formlu,.ikili,.sss,.snf,.uclu{grid-template-columns:minmax(0,1fr)}
 .kapak,.formlu{padding-left:0;min-height:0}
 .kapak>div:first-child,.formlu>div:first-child{padding:32px 20px 36px}
-.kapak .sahne{margin-left:20px;border-radius:48px 0 0 0;min-height:0;height:min(96vw,440px)}
-.formlu .sahne{margin-left:20px;border-radius:48px 0 0 0;height:320px}
+.kapak .sahne{margin-left:20px;border-radius:48px 0 0 0;min-height:0;height:min(125vw,540px)}
+.formlu .sahne{margin-left:20px;border-radius:48px 0 0 0;height:min(125vw,540px)}
 .kapak .dugme{width:100%}
 .sec{width:100%}.sec button{flex:1;padding:0 6px}
 .sinif{aspect-ratio:auto;display:flex;flex-direction:column;padding:12px 12px 14px;gap:12px;background-image:var(--duvar);background-position:50% 100%;background-size:auto 100%;margin-inline:-8px}
