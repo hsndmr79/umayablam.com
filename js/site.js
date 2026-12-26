@@ -67,14 +67,15 @@ const il = $('#iletisim');
 if (il) il.onsubmit = async e => {
   e.preventDefault();
   const waMesaj = wa(`Merhaba, ben ${$('#ad').value.trim()}. ${$('#mesaj').value.trim()}`);
-  if (!il.action.includes('formsubmit')) { location.href = waMesaj; return; }
+  if (!il.action.includes('/api/iletisim')) { location.href = waMesaj; return; }
   const son = $('#sonuc'), d = il.querySelector('button'), v = Object.fromEntries(new FormData(il));
   const yaz = (m, bag) => { son.textContent = m; if (bag) { const a = document.createElement('a'); a.href = bag; a.className = 'dugme'; a.style.marginTop = '14px'; a.textContent = 'WhatsApp’tan gönder'; son.append(document.createElement('br'), a); } son.hidden = false; };
   d.disabled = true; d.textContent = 'Gönderiliyor';
   try {
-    const y = await fetch(il.action.replace('.co/', '.co/ajax/'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(v), signal: AbortSignal.timeout(20000) });
+    const y = await fetch(il.action, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v), signal: AbortSignal.timeout(20000) });
     const c = await y.json();
-    if (!y.ok || String(c.success) !== 'true') throw 0;
+    if (y.status === 422) { yaz(c.hata || 'Eksik ya da hatalı bir alan var.'); d.disabled = false; d.textContent = 'Gönder'; return; }
+    if (!y.ok || !c.tamam) throw 0;
     il.reset(); yaz('Mesajınız bize ulaştı. Cevabı e-postanıza göndereceğiz.');
   } catch (h) {
     yaz('Mesajınız e-postayla gönderilemedi. Yazdıklarınız duruyor, WhatsApp’tan tek dokunuşla gönderebilirsiniz.', waMesaj);
@@ -82,3 +83,6 @@ if (il) il.onsubmit = async e => {
   d.disabled = false; d.textContent = 'Gönder';
 };
 }
+
+// site klasörden çift tıklanarak açılınca kısa adresler index.html'e gider
+if (location.protocol === 'file:') document.querySelectorAll('a[href]').forEach(a => { if (a.protocol === 'file:' && a.pathname.endsWith('/')) a.pathname += 'index.html'; });
