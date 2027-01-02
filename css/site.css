@@ -383,3 +383,18 @@ form.al{max-width:none;display:grid;grid-template-columns:minmax(0,7fr) minmax(0
 /* kurumlar */
 .kurum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.kurum>div{background:var(--buz);border-radius:24px;padding:clamp(24px,3vw,40px);display:grid;gap:12px;align-content:start}.kurum h2{font-size:clamp(22px,2vw,28px)}.kurum-not{margin-top:28px;max-width:44em}#randevu{scroll-margin-top:82px}
 @media(max-width:760px){.kurum{grid-template-columns:minmax(0,1fr)}}
+
+/* ekrana koy: hatırlatma penceresi ve küçük düğme */
+.kisa-pencere{position:fixed;z-index:6;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:22px;box-shadow:0 18px 50px #1b244757;border:1px solid var(--cizgi)}
+.kisa-pencere:focus{outline:none}
+.kisa-ust{display:flex;gap:18px;align-items:center}.kisa-ust h2{font-size:22px;line-height:1.25}.kisa-ust p{margin-top:6px;font-size:17px;line-height:1.45}
+.kisa-ekran{flex:none;width:92px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;padding:14px 9px;border-radius:16px;background:var(--derin)}
+.kisa-ekran i{aspect-ratio:1;border-radius:6px;background:#ffffff38}.kisa-ekran img{width:100%;border-radius:6px;outline:3px solid var(--turuncu)}
+.kisa-adim{margin-top:16px;display:grid;gap:10px;counter-reset:a;font-size:17px;line-height:1.4}.kisa-adim li{display:flex;gap:12px;align-items:center;counter-increment:a}
+.kisa-adim li::before{content:counter(a) ".";font-weight:700;width:1.1em;flex:none}.kisa-adim svg{flex:none;width:46px;height:46px;padding:8px;border-radius:12px;background:var(--buz)}
+.kisa-dugmeler{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.kisa-dugmeler .dugme{min-height:50px;padding:10px 20px}
+.kisa-sonra{font:600 17px Lexend,sans-serif;color:var(--derin);background:none;border:0;min-height:50px;padding:0 10px;cursor:pointer;text-decoration:underline}
+.kisa-hap{position:fixed;z-index:4;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 18px 6px 14px;border:2px solid #fff;border-radius:999px;background:var(--gece);color:#fff;font:600 16px/1.2 Lexend,sans-serif;cursor:pointer;box-shadow:0 8px 24px #1b24474d}.kisa-hap svg{width:24px;height:24px}
+.derste .kisa-pencere,.derste .kisa-hap{display:none}
+body:has(.kisa-hap) .alt{padding-bottom:96px}
+@media print{.kisa-pencere,.kisa-hap{display:none}}

@@ -1,0 +1,17 @@
+{
+  "name": "Umay Ablam",
+  "short_name": "Umay Ablam",
+  "description": "1. sınıftan 12. sınıfa konu anlatımı",
+  "lang": "tr",
+  "id": "/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1B2447",
+  "icons": [
+    {"src": "img/simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/simge-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
