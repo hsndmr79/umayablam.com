@@ -194,7 +194,7 @@ if(kaldi&&D.d[kaldi]&&/^\d+$/.test(D.d[kaldi].ek)){dug([['İcatlar',()=>git('raf
 {const $=s=>document.querySelector(s),g=$('#gf'),f=$('#ff'),sn=$('#sn'),gn=$('#gn');
 const de=m=>{sn.textContent=m;sn.hidden=false};
 // hangi ekranda yazıldığı da gelsin, eksik kolay bulunsun
-const nerede=()=>{let e='kapak';try{e=const d=JSON.parse(localStorage.getItem('atmayap-3')||'{}');e=d.ic?d.ic+' '+d.d[d.ic].ek:e}catch(x){}return `${e}, ${innerWidth}x${innerHeight}`};
+const nerede=()=>{let e='kapak';try{const d=JSON.parse(localStorage.getItem('atmayap-3')||'{}');e=d.ic?d.ic+' '+d.d[d.ic].ek:e}catch(x){}return `${e}, ${innerWidth}x${innerHeight}`};
 $('#ac').onclick=()=>{const s=$('#ses');if(s.getAttribute('aria-pressed')==='false'){s.click();s.click()}sn.hidden=true;g.showModal()};$('#kp').onclick=()=>g.close();
 $('#wa').onclick=e=>{e.currentTarget.href='https://wa.me/905432027808?text='+encodeURIComponent('Atma Yap denemesi hakkında: '+f.mesaj.value.trim())};
 f.onsubmit=async e=>{e.preventDefault();gn.disabled=true;gn.textContent='Gönderiliyor';
